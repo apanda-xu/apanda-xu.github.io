@@ -89,6 +89,8 @@ try {
   await capture('owner-article');
   await click('.private-toc-button');
   assert.equal(await evaluate("document.activeElement.id"), 'private-section-0');
+  assert.equal(await evaluate('location.hash'), '#9101');
+  assert.equal(await evaluate("document.querySelectorAll('[data-toc-target][aria-current=location]').length"), 1);
   mark('Private article rendering, TOC keyboard focus, hostile HTML removal and no tracking resources');
   await click('[data-reader-content] a[href="/private/#9102"]');
   await until(() => evaluate("document.querySelector('[data-reader-content] h1')?.textContent.includes('私有演示乙')"), 'second article');
@@ -111,8 +113,17 @@ try {
   await click('[data-private-project] h3 a');
   await until(() => evaluate("document.querySelector('[data-reader-content] h1')"), 'mobile article');
   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), true);
+  assert.equal(await evaluate("document.querySelector('[data-article-toc]').open"), false);
+  assert.equal(await evaluate("getComputedStyle(document.querySelector('.prose pre')).overflowX"), 'auto');
   await evaluate("const select=document.querySelector('#theme-mode');select.value='dark';select.dispatchEvent(new Event('change',{bubbles:true}))");
   await capture('owner-mobile-article-dark'); mark('Mobile private catalog and article fit the viewport and use the existing dark theme');
+  await click('.article-toc summary'); await click('.private-toc-button');
+  assert.equal(await evaluate("document.querySelector('[data-article-toc]').open"), false);
+  assert.equal(await evaluate('document.activeElement.id'), 'private-section-0');
+  assert.equal(await evaluate('location.hash'), '#9101');
+  await click('.source-note summary');
+  assert.equal(await evaluate("document.querySelector('.source-note').open"), true);
+  mark('Mobile private outline collapses and focuses a heading without replacing the article ID; provenance remains accessible');
   await click('[data-owner-open]'); await click('[data-owner-logout]');
   assert.equal(await privateCount(), 0); assert.equal(await signedIn(), false);
   assert.equal(await evaluate("document.querySelector('[data-reader-content]').textContent"), '');

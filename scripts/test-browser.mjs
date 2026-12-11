@@ -8,6 +8,7 @@ const run = (args, env = process.env) => {
 };
 try {
   run([process.env.npm_execpath, 'run', 'build'], { ...process.env, PUBLIC_AUTH_ORIGIN: 'https://auth.portfolio.invalid' });
+  run(['tests/browser-public.mjs']);
   run(['tests/browser-owner.mjs']);
 } finally {
   // Restore a normal build, so simulated authentication is never left in the preview artifact.

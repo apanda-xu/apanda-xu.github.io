@@ -1,73 +1,26 @@
-/* Finite entrance and interaction motion; content is visible without JavaScript. */
-@keyframes enter {
-  from { opacity: 0; translate: 0 14px; }
+/* One brief entrance; reading and browsing never depend on scroll animations. */
+@keyframes arrive {
+  from { opacity: .6; translate: 0 5px; }
   to { opacity: 1; translate: 0 0; }
 }
-
-@keyframes trace-check {
-  from { stroke-dashoffset: 1; }
-  to { stroke-dashoffset: 0; }
-}
-
-@keyframes settle-lines {
-  from { opacity: 0; stroke-dashoffset: 20; }
-  to { opacity: 1; stroke-dashoffset: 0; }
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  body { transition: background-color 240ms ease, color 240ms ease; }
-  .hero-copy > * { animation: enter 720ms var(--ease-out) both; }
-  .hero-copy > h1 { animation-delay: 70ms; }
-  .hero-intro { animation-delay: 130ms; }
-  .hero-actions { animation-delay: 190ms; }
-  .practice-map { animation: enter 900ms 100ms var(--ease-out) both; }
-  .page-heading, .article-header { animation: enter 650ms var(--ease-out) both; }
-  .map-check { stroke-dasharray: 1; animation: trace-check 650ms 500ms var(--ease-out) both; }
-  .map-connection { animation: settle-lines 1300ms 200ms var(--ease-out) both; }
-
-  .button, .project-card, .map-node {
-    transition: transform 320ms var(--ease-out), border-color 240ms ease, box-shadow 320ms ease;
+  html { scroll-behavior: smooth; }
+  body { transition: background-color 180ms ease, color 180ms ease; }
+  .hero-copy, .page-heading, .article-header { animation: arrive 240ms var(--ease-out); }
+  .owner-dialog[open] { animation: arrive 160ms var(--ease-out); }
+  .button, .filter-group button, .search-box, .site-header a, .owner-entry,
+  .project-card h3 a, .article-toc [data-toc-target] {
+    transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
   }
-  .card-arrow, .text-link > span[aria-hidden], .button > span[aria-hidden] {
-    display: inline-block;
-    transition: transform 320ms var(--ease-out);
-  }
-  .site-header nav a, .github-link, .filter-group button {
-    transition: color 180ms ease, background-color 180ms ease;
-  }
-  .site-header nav a::after { transition: transform 280ms var(--ease-out); }
-  .project-card::before { transition: opacity 240ms ease, transform 360ms var(--ease-out); }
-  .search-box { transition: border-color 200ms ease, box-shadow 200ms ease; }
-
-  .project-card:focus-within { transform: translateY(-4px); }
-  .project-card:focus-within .card-arrow { transform: translate(3px, -3px); }
-  .button:focus-visible { transform: translateY(-2px); }
-  .text-link:focus-visible > span[aria-hidden] { transform: translateX(3px); }
-
+  .card-arrow, .text-link > span[aria-hidden] { transition: translate 180ms var(--ease-out); }
   @media (hover: hover) and (pointer: fine) {
-    .project-card:hover { transform: translateY(-4px); }
-    .project-card:hover .card-arrow { transform: translate(3px, -3px); }
-    .button:hover { transform: translateY(-2px); }
-    .button:hover > span[aria-hidden] { transform: translate(2px, -2px); }
-    .text-link:hover > span[aria-hidden] { transform: translateX(3px); }
-    .map-node:hover { transform: translateY(-3px); }
+    .project-card h3 a:hover .card-arrow, .text-link:hover > span[aria-hidden] { translate: 3px 0; }
   }
+  .button:active { translate: 0 1px; }
 }
-
-/* Focus never waits for decorative entrance motion. */
-.hero-copy > :focus-within, .page-heading:focus-within, .article-header:focus-within {
-  animation: none;
-}
-
-@media (hover: none) {
-  .project-card:hover { transform: none; }
-}
-
+.hero-copy:focus-within, .page-heading:focus-within, .article-header:focus-within { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .project-card:hover, .project-card:focus-within, .button:hover, .button:focus-visible,
-  .map-node:hover, .card-arrow, .text-link > span[aria-hidden], .button > span[aria-hidden] {
-    transform: none !important;
-  }
+  .button, .card-arrow, .text-link > span[aria-hidden] { translate: none !important; }
 }

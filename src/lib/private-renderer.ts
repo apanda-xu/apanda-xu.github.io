@@ -10,9 +10,9 @@ function externalLink(text: string, href: string) {
 export function renderPrivateArticle({ project, html }: { project: PrivateProject; html: string }, projects: PrivateProject[]) {
   const fragment = document.createDocumentFragment();
   const header = el('header', 'article-header');
-  const eyebrow = el('p', 'eyebrow', project.category + ' / '); eyebrow.append(el('span', 'private-badge', '私有'));
+  const eyebrow = el('p', 'eyebrow', project.category); eyebrow.append(el('span', 'eyebrow-divider', '·'), el('span', 'private-badge', '私有'));
   const meta = el('div', 'article-meta');
-  meta.append(el('span', '', `文章整理 ${project.reviewed}`), el('span', '', `代码版本 ${project.sourceDate}`), externalLink('查看 GitHub 仓库 ↗', 'https://github.com/' + project.repo));
+  meta.append(el('span', '', `整理于 ${project.reviewed}`), el('span', '', `源码更新 ${project.sourceDate}`), externalLink('GitHub 源码 ↗', 'https://github.com/' + project.repo));
   header.append(eyebrow, el('h1', '', project.title), el('p', 'article-summary', project.summary), meta);
   const prose = el('article', 'prose');
   const clean = DOMPurify.sanitize(html, {
@@ -39,17 +39,25 @@ export function renderPrivateArticle({ project, html }: { project: PrivateProjec
     link.href = url.href; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.referrerPolicy = 'no-referrer';
   }
   prose.append(clean);
-  const toc = el('aside', 'article-toc'); toc.setAttribute('aria-label', '文章目录'); toc.append(el('span', 'eyebrow', '本页内容'));
+  const toc = el('aside', 'article-toc'); toc.setAttribute('aria-label', '文章目录');
+  const details = document.createElement('details'); details.open = true; details.dataset.articleToc = '';
+  details.append(el('summary', '', '本文目录'));
   const list = document.createElement('ol');
   prose.querySelectorAll('h2').forEach((heading, index) => {
     heading.id = `private-section-${index}`;
     const item = document.createElement('li'), button = document.createElement('button');
     button.type = 'button'; button.className = 'private-toc-button'; button.textContent = heading.textContent;
+    button.dataset.tocTarget = heading.id;
     button.addEventListener('click', () => { heading.scrollIntoView({ block: 'start' }); heading.setAttribute('tabindex', '-1'); (heading as HTMLElement).focus({ preventScroll: true }); });
     item.append(button); list.append(item);
   });
-  toc.append(list);
-  const back = document.createElement('a'); back.className = 'text-link'; back.href = '/projects/'; back.textContent = '← 返回项目目录'; toc.append(back);
-  const grid = el('div', 'article-grid'); grid.append(prose, toc); fragment.append(header, grid);
+  details.append(list); toc.append(details);
+  const source = el('details', 'source-note'), note = el('p', '', '依据 ');
+  note.append(el('code', '', project.branch), document.createTextNode(' 分支的 '), externalLink(project.sourceSha.slice(0, 7), `https://github.com/${project.repo}/commit/${project.sourceSha}`), document.createTextNode(' 整理。文章整理日期与代码提交日期分别记录。'));
+  source.append(el('summary', '', '版本与来源'), note);
+  const footer = el('nav', 'article-footer'); footer.setAttribute('aria-label', '文章结束');
+  const back = document.createElement('a'); back.href = '/projects/'; back.textContent = '← 返回项目目录'; footer.append(back);
+  prose.append(source, footer);
+  const grid = el('div', 'article-grid'); grid.append(prose); if (list.children.length) grid.append(toc); fragment.append(header, grid);
   return fragment;
 }

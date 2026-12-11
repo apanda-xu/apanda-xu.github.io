@@ -4,7 +4,7 @@ import Layout from '../layouts/Layout.astro';
 <Layout title="私人文章" description="登录后阅读私人工作档案。" noindex>
   <div class="container article-container" data-private-reader>
     <nav class="breadcrumb" aria-label="面包屑"><a href="/projects/">全部项目</a><span aria-hidden="true">/</span><span>私人文章</span></nav>
-    <div data-reader-locked class="private-placeholder"><p class="eyebrow">PERSONAL ARCHIVE</p><h1>继续阅读私人档案<span class="heading-dot">.</span></h1><p>使用 GitHub 登录后，在这里阅读完整项目说明。</p><button class="button primary" type="button" data-owner-login>使用 GitHub 登录 ↗</button></div>
+    <div data-reader-locked class="private-placeholder"><h1>私人档案</h1><p>使用 GitHub 登录后，继续阅读项目说明。</p><button class="button primary" type="button" data-owner-login>使用 GitHub 登录 ↗</button></div>
     <p class="owner-status" data-reader-status role="status" aria-live="polite"></p>
     <div data-reader-content hidden></div>
     <noscript><p>私人档案需要启用 JavaScript。你仍可浏览全部公开项目。</p></noscript>

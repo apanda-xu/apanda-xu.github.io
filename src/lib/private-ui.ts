@@ -6,15 +6,19 @@ let readerVersion = 0;
 let renderedRevision: string | undefined;
 let renderedPage: Element | null = null;
 const element = (tag: string, className = '', text = '') => { const node = document.createElement(tag); node.className = className; node.textContent = text; return node; };
-function card(project: PrivateProject, index: number) {
+function card(project: PrivateProject) {
   const article = element('article', 'project-card');
   article.dataset.project = ''; article.dataset.privateProject = ''; article.dataset.category = project.category;
   article.dataset.search = `${project.title} ${project.repo} ${project.summary} ${project.category}`.toLocaleLowerCase();
-  const top = element('div', 'card-top');
-  top.append(element('span', 'card-number', String(index + 1).padStart(2, '0')), element('span', 'category-label', project.category), element('span', 'card-arrow', '↗'));
+  const classification = element('div', 'project-classification');
+  classification.append(element('span', 'category-label', project.category), element('span', 'private-badge', '私有'));
   const title = element('h3'), link = document.createElement('a'); link.href = `/private/#${project.repoId}`; link.textContent = project.title; title.append(link);
-  const bottom = element('div', 'card-bottom'); bottom.append(element('span', 'private-badge', '私有'), element('span', '', project.sourceDate.slice(0, 4)));
-  article.append(top, title, element('span', 'repo-name', project.repo.split('/')[1]), element('p', '', project.summary), bottom);
+  const arrow = element('span', 'card-arrow', '→'); arrow.setAttribute('aria-hidden', 'true'); link.append(arrow);
+  const main = element('div', 'project-main');
+  main.append(title, element('p', '', project.summary), element('span', 'repo-name', project.repo.split('/')[1]));
+  const year = document.createElement('time'); year.className = 'project-year'; year.dateTime = project.sourceDate;
+  year.textContent = project.sourceDate.slice(0, 4); year.title = `所记录代码的提交日期：${project.sourceDate}`;
+  article.append(classification, main, year);
   return article;
 }
 function renderCards(force = false) {
@@ -27,8 +31,7 @@ function renderCards(force = false) {
   document.querySelectorAll<HTMLElement>('[data-project-list]').forEach(list => {
     if (!privateState.signedIn) return;
     const limit = Number(list.dataset.privateLimit || privateState.projects.length);
-    const start = list.querySelectorAll('[data-project]').length;
-    list.append(...privateState.projects.slice(0, limit).map((p, i) => card(p, start + i)));
+    list.append(...privateState.projects.slice(0, limit).map(card));
   });
   const count = document.querySelector<HTMLElement>('[data-public-count]');
   if (count) count.textContent = String(Number(count.dataset.publicCount) + (privateState.signedIn ? privateState.projects.length : 0));
@@ -46,6 +49,7 @@ async function renderReader() {
   const status = root.querySelector<HTMLElement>('[data-reader-status]')!;
   locked.hidden = privateState.signedIn;
   content.hidden = true; content.replaceChildren();
+  document.dispatchEvent(new Event('portfolio:article-rendered'));
   status.textContent = privateState.signedIn ? '正在读取文章…' : privateState.message;
   if (!privateState.signedIn) return;
   const id = /^#\d+$/.test(location.hash) ? Number(location.hash.slice(1)) : NaN;
@@ -55,6 +59,7 @@ async function renderReader() {
     if (version !== readerVersion || !root.isConnected || !privateState.signedIn) return;
     content.append(renderPrivateArticle(article, privateState.projects));
     content.hidden = false; status.textContent = '';
+    document.dispatchEvent(new Event('portfolio:article-rendered'));
   } catch (error) {
     if (version !== readerVersion || !root.isConnected) return;
     status.textContent = error instanceof Error && error.name !== 'AbortError' ? error.message : '';

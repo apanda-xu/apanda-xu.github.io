@@ -3,8 +3,21 @@ import Layout from '../layouts/Layout.astro';
 ---
 <Layout title="关于我" description="apanda-xu：关注机器学习方法与工程实践，涵盖计算机视觉、大模型训练与蒸馏、数据复现和 Agent 工程。">
   <div class="container page-content about-page">
-    <header class="page-heading"><p class="eyebrow">ABOUT</p><h1>你好，我是 apanda-xu<span class="heading-dot">.</span></h1><p>关注机器学习方法，也关注它们如何被可靠地实现。</p></header>
-    <div class="about-layout"><div class="prose"><p class="lead">我的工作涉及计算机视觉、大模型训练与蒸馏、训练数据构建和模型评估。我希望通过可复现的数据流程、可靠的训练工具与自动化协作，把研究想法转化为能够持续维护和使用的系统。</p><h2>从模型出发，也关心整个过程</h2><p>早期的公开项目记录了人群计数、图像分类、目标检测和数据处理方面的实践。现在，我也关注大模型训练、蒸馏与评估，以及支持这些工作的数据和工程工具。</p><p>对我而言，模型代码只是其中一部分。数据如何组织、实验如何恢复、结果如何核对、工具能否在下一次工作中继续使用，同样值得认真处理。</p><h2>我重视的工作方式</h2><ul><li><strong>把事实与判断分开。</strong> 记录已经实现和验证的部分，也保留尚未解决的问题。</li><li><strong>让过程可以复现。</strong> 说明数据、版本和使用入口，让结果有据可查。</li><li><strong>让工具容易维护。</strong> 先解决真实问题，保持接口清晰，减少重复操作。</li></ul><h2>关于这个网站</h2><p>这里是一份持续整理的公开工作档案。项目文章说明背景、实现与局限；方法复现和上游参考会明确标注来源。它们既方便他人了解，也帮助我回看自己的积累。</p><p>代码与更多项目见 <a href="https://github.com/apanda-xu" target="_blank" rel="noopener noreferrer">GitHub ↗</a>。</p></div><aside class="about-sidebar"><span class="eyebrow">关注方向</span><ul><li>计算机视觉</li><li>大模型训练与蒸馏</li><li>训练数据与复现</li><li>模型评估</li><li>Agent 与工程工具</li></ul><div class="sidebar-note">把复杂的过程整理清楚，<br />让下一次工作更容易开始。</div></aside></div>
+    <header class="page-heading"><h1>关于我</h1><p>你好，我是 apanda-xu。</p></header>
+    <div class="about-layout">
+      <div class="prose">
+        <p class="lead">我主要做大模型训练、蒸馏和数据复现，也关注模型评估与 Agent 工程。</p>
+        <h2>现在的工作</h2>
+        <p>除了模型本身，我会花时间处理数据准备、训练恢复、评估和协作中的具体问题。重复用到的步骤，尽量整理成能够继续维护的工具。</p>
+        <h2>公开的项目</h2>
+        <p>较早的实践主要围绕计算机视觉，包括人群计数、图像分类、目标检测，以及视觉数据的处理。公开仓库里也保留了一些方法复现和学习参考。</p>
+        <p>你可以在<a href="/projects/">项目目录</a>中查看各个项目的说明。文章会区分自己的工作与上游实现，并注明所依据的代码版本。</p>
+        <h2>为什么做这个网站</h2>
+        <p>工作进行一段时间后，很容易只留下代码，忘记当时为什么这样做。我想把背景、实现和遇到的问题一起记下来，方便以后回看，也让别人更容易了解这些项目。</p>
+        <p>文章中的整理日期与代码日期分别记录。尚未验证的部分会保留说明，后续有变化时再更新。</p>
+      </div>
+      <aside class="about-sidebar" aria-label="相关入口"><p class="aside-label">找到我</p><a class="text-link" href="https://github.com/apanda-xu" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a><p class="sidebar-note">这个网站和公开项目的代码，都放在 GitHub 上。</p></aside>
+    </div>
   </div>
 </Layout>
 

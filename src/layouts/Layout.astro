@@ -44,7 +44,7 @@ const csp = `default-src 'self'; script-src 'self' 'sha256-${themeHash}'; style-
   <body>
     <a class="skip-link" href="#main">跳转到正文</a>
     <header class="site-header container">
-      <a class="brand" href="/" aria-label="apanda-xu 首页"><span class="brand-mark" aria-hidden="true">a.</span><span>apanda-xu<span class="brand-note">工作与思考</span></span></a>
+      <a class="brand" href="/" aria-label="apanda-xu 首页">apanda-xu</a>
       <nav aria-label="主导航">
         <a href="/" aria-current={active === '/' ? 'page' : undefined}>首页</a>
         <a href="/projects/" aria-current={active.startsWith('/projects/') ? 'page' : undefined}>项目</a>
@@ -59,8 +59,8 @@ const csp = `default-src 'self'; script-src 'self' 'sha256-${themeHash}'; style-
     <main id="main"><slot /></main>
     <OwnerDialog />
     <footer class="site-footer container">
-      <div><a class="footer-name" href="/">apanda-xu</a><p>记录方法，积累实践。</p></div>
-      <div class="footer-right"><a href="https://github.com/apanda-xu" target="_blank" rel="noopener noreferrer">GitHub ↗</a><span id="theme-caption">主题自动跟随北京时间</span><span>© {new Date().getFullYear()} apanda-xu</span></div>
+      <span class="footer-name">© {new Date().getFullYear()} apanda-xu</span>
+      <div class="footer-right"><span id="theme-caption">主题自动跟随北京时间</span><a href="https://github.com/apanda-xu" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>
     </footer>
     <script>import '../lib/site';</script>
   </body>

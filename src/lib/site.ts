@@ -1,10 +1,11 @@
 import { resolveTheme, readMode, THEME_KEY } from './theme.mjs';
-import { setupMotion } from './motion';
+import { setupReading } from './reading';
 import { setupPrivateUI, renderPrivate } from './private-ui';
 import { initializePrivate } from './private-client';
 
 let mode = document.documentElement.dataset.themeMode || 'auto';
-let cleanupMotion: ReturnType<typeof setupMotion>;
+let cleanupReading: ReturnType<typeof setupReading>;
+function refreshReading() { cleanupReading?.(); cleanupReading = setupReading(); }
 function applyTheme(target: Document = document) {
   target.documentElement.dataset.theme = resolveTheme(mode);
   target.documentElement.dataset.themeMode = mode;
@@ -24,10 +25,11 @@ window.addEventListener('focus', () => applyTheme());
 setInterval(() => applyTheme(), 30000);
 setupPrivateUI();
 document.addEventListener('astro:before-swap', event => {
-  cleanupMotion?.();
+  cleanupReading?.();
   applyTheme((event as Event & { newDocument: Document }).newDocument);
 });
 document.addEventListener('astro:page-load', () => {
-  applyTheme(); renderPrivate(true); cleanupMotion?.(); cleanupMotion = setupMotion();
+  applyTheme(); renderPrivate(true); refreshReading();
 });
+document.addEventListener('portfolio:article-rendered', refreshReading);
 void initializePrivate();
