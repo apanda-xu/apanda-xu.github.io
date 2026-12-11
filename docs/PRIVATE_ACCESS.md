@@ -41,13 +41,15 @@
 
 ```bash
 npm ci
-npm exec -- wrangler login
+npm exec -- wrangler login --use-keyring --scopes account:read user:read workers_scripts:write
 npm test
 npm run test:worker
 npm run auth:check
 ```
 
-`auth:check` 仅检查构建，不发布。得到本次部署授权后运行 `npm run auth:deploy`，记录返回的实际 `https://<worker>.<account>.workers.dev` 地址。首次部署尚无 GitHub 配置，`/health` 会返回 `{"ready":false}`，所有私人读取均拒绝；可据此配置固定的 OAuth 回调地址。
+上述登录只申请账号信息读取和 Worker 管理权限；凭据加密保存，密钥使用系统凭据库。Wrangler 可能提示缺少其他产品的默认权限，本项目不需要这些权限，无需因此扩大授权。
+
+`auth:check` 仅检查构建，不发布。得到本次部署授权后运行 `npm run auth:deploy`，记录返回的实际 `https://<worker>.<account>.workers.dev` 地址。首次部署尚无 GitHub 配置，`/health` 会返回 `{"ready":false}`，所有私人读取均拒绝；可据此配置固定的 OAuth 回调地址。需从日常浏览器确认该地址可访问；部分网络可能限制 `workers.dev`，不能仅以部署命令成功作为连通性验收。
 
 ### 2. 注册并安装 GitHub App
 

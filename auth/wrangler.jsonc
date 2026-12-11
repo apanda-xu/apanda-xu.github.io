@@ -8,7 +8,7 @@
   "observability": { "enabled": false },
   "vars": {
     "SITE_ORIGIN": "https://apanda-xu.github.io",
-    "GITHUB_CLIENT_ID": "",
+    "GITHUB_CLIENT_ID": "Iv23lirmwcQPk08qFA1k",
     "OWNER_ID": "45070655",
     "OWNER_LOGIN": "apanda-xu",
     "ARCHIVE_REPO": "portfolio-private",

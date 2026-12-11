@@ -14,7 +14,7 @@ export async function until(fn, label, timeout = 20000) {
   }
   throw new Error('Timed out: ' + label);
 }
-export async function browserHarness({ dist = resolve('dist'), evidence = resolve('test-results/owner') } = {}) {
+export async function browserHarness({ dist = resolve('dist'), evidence = resolve('test-results/owner'), headless = true } = {}) {
   await mkdir(evidence, { recursive: true });
   const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.xml': 'application/xml', '.json': 'application/json', '.txt': 'text/plain' };
   const server = createServer(async (request, response) => {
@@ -33,7 +33,7 @@ export async function browserHarness({ dist = resolve('dist'), evidence = resolv
   const origin = `http://127.0.0.1:${server.address().port}`;
   const profile = await mkdtemp(resolve(tmpdir(), 'portfolio-browser-'));
   const chrome = process.env.CHROME_PATH || (process.platform === 'win32' ? 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' : 'google-chrome');
-  const child = spawn(chrome, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--disable-background-networking', '--test-third-party-cookie-phaseout', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { windowsHide: true, stdio: 'ignore' });
+  const child = spawn(chrome, [...(headless ? ['--headless=new'] : []), '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--disable-background-networking', '--test-third-party-cookie-phaseout', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { windowsHide: headless, stdio: 'ignore' });
   let socket;
   try {
     const port = await until(async () => { try { return Number((await readFile(resolve(profile, 'DevToolsActivePort'), 'utf8')).split('\n')[0]); } catch { return null; } }, 'Chrome');
