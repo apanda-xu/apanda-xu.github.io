@@ -5,7 +5,7 @@ import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
 
 const bundle = await build({ entryPoints: ['auth/index.mjs'], bundle: true, write: false, format: 'esm', platform: 'browser', external: ['cloudflare:workers'] });
 const upstreamCalls = [];
-let expectedChallenge, redirectUpstream = false;
+let expectedChallenge, redirectUpstream = false, refreshCount = 0;
 const digest = async value => Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))).toString('base64url');
 const project = { repo: 'owner/example-project', repoId: 101, title: 'Example', summary: 'Synthetic runtime fixture.', category: 'Example', branch: 'main', sourceSha: 'a'.repeat(40), sourceDate: '2026-12-01', reviewed: '2026-12-11', article: 'projects/example.md', visibility: 'private' };
 const mf = new Miniflare(convertV4MiniflareOptions({
@@ -21,9 +21,14 @@ const mf = new Miniflare(convertV4MiniflareOptions({
       if (redirectUpstream) return new Response(null, { status: 302, headers: { Location: 'https://untrusted.example/collect' } });
       const body = new URLSearchParams(await request.text());
       assert.equal(body.get('client_secret'), 'local-fixture-secret');
+      if (body.get('grant_type') === 'refresh_token') {
+        refreshCount++;
+        assert.equal(body.get('refresh_token'), 'runtime-fixture-refresh');
+        return Response.json({ access_token: 'runtime-fixture-access', refresh_token: 'runtime-fixture-refreshed', expires_in: 28800 });
+      }
       assert.equal(body.get('repository_id'), '9');
       assert.equal(await digest(body.get('code_verifier')), expectedChallenge);
-      return Response.json({ access_token: 'runtime-fixture-access', refresh_token: 'runtime-fixture-refresh', expires_in: 28800 });
+      return Response.json({ access_token: 'runtime-fixture-access', refresh_token: 'runtime-fixture-refresh', expires_in: 30 });
     }
     assert.equal(url.origin, 'https://api.github.com');
     assert.equal(request.headers.get('Authorization'), 'Bearer runtime-fixture-access');
@@ -70,6 +75,7 @@ try {
   assert.equal(catalog.status, 200);
   const manifest = await catalog.json();
   assert.equal(manifest.projects.length, 1);
+  assert.equal(refreshCount, 1, 'The real SQLite store refreshed the existing session');
   const article = await mf.dispatchFetch('https://auth.example/api/article?id=101&revision=' + manifest.revision, { headers });
   assert.equal(article.status, 200);
   assert.match((await article.json()).html, /Runtime fixture article/);

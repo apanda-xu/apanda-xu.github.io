@@ -16,7 +16,16 @@ function fixture() {
   const knobs = { user: 7, repo: 9, private: true, fail: false, refreshWait: null, refreshCount: 0, manifest: manifest() };
   const store = {
     async get(key) { const row = records.get(key); return row && row.expires > time ? structuredClone(row.value) : null; },
-    async put(key, value, expires) { records.set(key, { value: structuredClone(value), expires }); },
+    async put(key, value, expires) {
+      if (key.startsWith('session:') && knobs.beforeSessionWrite) await knobs.beforeSessionWrite(key);
+      records.set(key, { value: structuredClone(value), expires });
+    },
+    async replace(key, value) {
+      if (knobs.beforeSessionWrite) await knobs.beforeSessionWrite(key);
+      const row = records.get(key);
+      if (!row || row.expires <= time) return false;
+      row.value = structuredClone(value); return true;
+    },
     async take(key) { const row = records.get(key); records.delete(key); return row && row.expires > time ? structuredClone(row.value) : null; },
     async delete(key) { records.delete(key); },
   };
@@ -147,6 +156,14 @@ test('upstream failures expose no secret or upstream body and do not fabricate p
   const response = await f.request('/api/catalog', { token });
   assert.equal(response.status, 502);
   assert.deepEqual(await response.json(), { error: 'github_unavailable' });
+});
+
+test('logout at the refresh storage boundary cannot recreate a session', async () => {
+  const f = fixture(), { token } = await f.login();
+  f.advance(8 * 3600000 - 30000);
+  f.knobs.beforeSessionWrite = key => { f.records.delete(key); };
+  assert.equal((await f.request('/api/session', { token })).status, 401);
+  assert.equal([...f.records.keys()].some(key => key.startsWith('session:')), false);
 });
 test('expired API grants fail closed and cancelled OAuth returns to a fixed site', async () => {
   const f = fixture(), { token } = await f.login(); f.advance(8 * 3600000 + 1);

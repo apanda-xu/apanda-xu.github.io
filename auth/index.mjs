@@ -17,6 +17,10 @@ export class AuthStore extends DurableObject {
         const next = sql.exec('SELECT MIN(expires) AS next FROM records').toArray()[0].next;
         await ctx.storage.setAlarm(next);
       },
+      replace: async (key, value) => {
+        // Refresh only an existing, unexpired row; never recreate a logged-out session.
+        return sql.exec('UPDATE records SET value = ? WHERE key = ? AND expires > ? RETURNING key', JSON.stringify(value), key, Date.now()).toArray().length === 1;
+      },
       take: async key => {
         const row = sql.exec('DELETE FROM records WHERE key = ? RETURNING value, expires', key).toArray()[0];
         return row && row.expires > Date.now() ? JSON.parse(row.value) : null;

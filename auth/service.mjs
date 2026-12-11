@@ -101,8 +101,7 @@ export function createHandler(env, store, { fetch: fetcher = globalThis.fetch, n
         const token = await exchangeToken({ grant_type: 'refresh_token', refresh_token: session.refresh });
         await checkOwner(token.access);
         // A logout racing this request must never recreate the removed session.
-        if (!await store.get('session:' + id)) fail(401, 'session_expired');
-        await store.put('session:' + id, { ...session, ...token }, session.expires);
+        if (!await store.replace('session:' + id, { ...session, ...token })) fail(401, 'session_expired');
         return token.access;
       })();
       refreshes.set(id, renewal);
