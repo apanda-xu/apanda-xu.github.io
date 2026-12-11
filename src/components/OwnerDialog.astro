@@ -1,0 +1,16 @@
+<dialog id="owner-dialog" class="owner-dialog" aria-labelledby="owner-title">
+  <div class="owner-dialog-top"><p class="eyebrow">PERSONAL ARCHIVE</p><button class="dialog-close" type="button" data-owner-close aria-label="关闭私人档案窗口">×</button></div>
+  <h2 id="owner-title">私人工作档案<span class="heading-dot">.</span></h2>
+  <div data-owner-guest>
+    <p class="owner-description">使用 GitHub 登录，查看完整项目和工作记录。</p>
+    <button class="button primary" type="button" data-owner-login>使用 GitHub 登录 <span aria-hidden="true">↗</span></button>
+    <p class="owner-footnote">仅供站点本人访问。公开内容无需登录。</p>
+  </div>
+  <div data-owner-member hidden>
+    <p class="owner-description">已登录 <strong>apanda-xu</strong>，当前可以阅读完整档案。</p>
+    <div class="owner-actions"><a class="button primary" href="/projects/" data-owner-close>浏览全部项目 <span aria-hidden="true">→</span></a><button class="button" type="button" data-owner-refresh>刷新档案</button></div>
+    <p class="owner-footnote">刷新会读取最近整理的内容。文章整理日期与源码版本分别记录。</p>
+    <button class="text-link owner-signout" type="button" data-owner-logout>退出私人视图</button>
+  </div>
+  <p class="owner-status" data-owner-status role="status" aria-live="polite"></p>
+</dialog>

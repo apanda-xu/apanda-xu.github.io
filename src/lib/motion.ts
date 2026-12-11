@@ -34,12 +34,20 @@ export function setupMotion() {
     }
   };
   preference.addEventListener('change', syncPreference);
-  document.addEventListener('focusin', event => {
+  const onFocus = (event: FocusEvent) => {
     const element = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-reveal]') : null;
     if (!element) return;
     observer.unobserve(element);
     pending.delete(element);
     active.get(element)?.cancel();
-  });
+  };
+  document.addEventListener('focusin', onFocus);
   syncPreference();
+  return () => {
+    observer.disconnect();
+    active.forEach(animation => animation.cancel());
+    active.clear(); pending.clear();
+    preference.removeEventListener('change', syncPreference);
+    document.removeEventListener('focusin', onFocus);
+  };
 }

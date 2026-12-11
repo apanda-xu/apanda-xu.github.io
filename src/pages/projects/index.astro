@@ -8,41 +8,13 @@ const categories = ['全部', '数据工具', '计算机视觉', '学习参考']
 <Layout title="项目" description="公开项目档案：数据工具、计算机视觉实验、方法复现与学习参考。">
   <div class="container page-content">
     <header class="page-heading"><p class="eyebrow">PROJECT ARCHIVE</p><h1>项目与实践<span class="heading-dot">.</span></h1><p>记录一个问题如何被理解，一种方法如何被实现。<br />从实用工具到模型实验，也保留学习过程中的参考。</p></header>
+    <div class="owner-banner" data-owner-only hidden><span>私人视图 · 公开与私有项目已合并展示</span><button type="button" data-owner-logout>退出私人视图</button></div>
     <div class="project-toolbar"><div class="filter-group" role="group" aria-label="按项目分类">{categories.map((category, i) => <button type="button" data-filter={category} aria-pressed={i === 0}>{category}</button>)}</div><label class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="19" height="19" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg><span class="sr-only">搜索项目</span><input id="project-search" type="search" placeholder="搜索项目、主题或技术…" autocomplete="off" /></label></div>
+    <div class="filter-group visibility-filters" data-owner-only hidden role="group" aria-label="按项目可见性"><button type="button" data-visibility="all" aria-pressed="true">全部项目</button><button type="button" data-visibility="public" aria-pressed="false">公开</button><button type="button" data-visibility="private" aria-pressed="false">私有</button></div>
     <p id="search-status" class="results-count" role="status" aria-live="polite">共 {projects.length} 个公开项目</p>
-    <div class="project-grid archive-grid">{projects.map((project, index) => <ProjectCard project={project} index={index} />)}</div>
+    <div class="project-grid archive-grid" data-project-list>{projects.map((project, index) => <ProjectCard project={project} index={index} />)}</div>
     <div id="empty-state" class="empty-state" hidden><h2>暂时没有匹配的项目</h2><p>试试其他关键词，或清除筛选条件。</p><button class="button" id="reset-search" type="button">查看全部项目</button></div>
     <noscript><p class="section-note">全部项目已列出。启用 JavaScript 后可使用分类与搜索。</p></noscript>
   </div>
-  <script>
-    const input = document.querySelector<HTMLInputElement>('#project-search')!;
-    const cards = [...document.querySelectorAll<HTMLElement>('[data-project]')];
-    const filters = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
-    let selected = '全部';
-    const update = () => {
-      const terms = input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
-      let count = 0;
-      for (const card of cards) {
-        const match = (selected === '全部' || card.dataset.category === selected) && terms.every(term => card.dataset.search?.includes(term));
-        card.hidden = !match;
-        if (match) count++;
-      }
-      document.querySelector('#search-status')!.textContent = `显示 ${count} / ${cards.length} 个公开项目`;
-      document.querySelector<HTMLElement>('#empty-state')!.hidden = count !== 0;
-      filters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === selected)));
-      const url = new URL(location.href);
-      input.value.trim() ? url.searchParams.set('q', input.value.trim()) : url.searchParams.delete('q');
-      selected !== '全部' ? url.searchParams.set('category', selected) : url.searchParams.delete('category');
-      history.replaceState(null, '', url);
-    };
-    const params = new URLSearchParams(location.search);
-    input.value = params.get('q') || '';
-    const requested = params.get('category');
-    if (filters.some(button => button.dataset.filter === requested)) selected = requested!;
-    input.addEventListener('input', update);
-    filters.forEach(button => button.addEventListener('click', () => { selected = button.dataset.filter!; update(); }));
-    document.querySelector('#reset-search')?.addEventListener('click', () => { input.value = ''; selected = '全部'; update(); input.focus(); });
-    update();
-  </script>
 </Layout>
 

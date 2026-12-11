@@ -1,0 +1,19 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "apanda-portfolio-auth",
+  "main": "index.mjs",
+  "compatibility_date": "2026-12-11",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "vars": {
+    "SITE_ORIGIN": "https://apanda-xu.github.io",
+    "GITHUB_CLIENT_ID": "",
+    "OWNER_ID": "45070655",
+    "OWNER_LOGIN": "apanda-xu",
+    "ARCHIVE_REPO": "portfolio-private",
+    "ARCHIVE_ID": "1492223249"
+  },
+  "durable_objects": { "bindings": [{ "name": "AUTH_STORE", "class_name": "AuthStore" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["AuthStore"] }]
+}

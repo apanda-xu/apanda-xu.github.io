@@ -1,6 +1,8 @@
 # apanda-xu 的个人主页
 
-基于 Astro 和 Markdown 的静态作品集，发布地址为 <https://apanda-xu.github.io/>。包含个人介绍、公开项目目录、分类搜索和项目文章。无第三方字体、统计脚本或运行时 API 依赖。
+基于 Astro 和 Markdown 的个人主页，发布地址为 <https://apanda-xu.github.io/>。公开页面静态发布；本人通过 GitHub 登录后，可在同一网站浏览、搜索公开与私有项目。普通访客无需登录，也不会请求私人档案接口。无第三方字体或统计脚本。
+
+私人视图使用 GitHub App + Cloudflare Workers，仅允许指定账号读取档案仓库。首次配置见 [私人档案登录与部署](docs/PRIVATE_ACCESS.md)。未配置认证服务时，公开站点仍完整可用，私人入口会提示服务尚未启用。
 
 ## 本地使用
 
@@ -15,6 +17,7 @@ npm run dev
 
 ```bash
 npm test
+npm run test:worker
 npm run build
 npm run audit:site
 npm run preview
@@ -43,7 +46,7 @@ npm run preview
 
 自动主题固定按 `Asia/Shanghai` 判断：07:00 起日间，19:00 起夜间。手动选择在浏览器本地保存；页面唤醒和每 30 秒重新判断自动模式。首屏内联脚本与测试共用同一解析函数。浏览器禁用存储时仍可切换，刷新后回到自动模式。
 
-搜索和分类完全在本地运行，条件可通过 URL 分享；禁用 JavaScript 时全部项目仍可阅读。
+搜索和分类完全在本地运行。公开视图的条件可通过 URL 分享；私人视图的关键词和分类不写入 URL。禁用 JavaScript 时全部公开项目仍可阅读，私人内容需要登录并启用 JavaScript。
 
 ## GitHub Pages 部署
 
@@ -65,7 +68,8 @@ src/components/         共享项目卡片
 src/layouts/            页面布局与主题启动逻辑
 src/pages/              首页、目录、文章、关于与站点地图
 src/styles/             自适应日夜主题
+auth/                   独立部署的认证 Worker 与会话存储
 scripts/                更新检查与发布产物检查
-tests/                  时间边界、身份及权限回归
+tests/                  时间边界、身份、权限与浏览器回归
 ```
 
