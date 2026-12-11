@@ -1,18 +1,18 @@
 :root {
-  --bg: #f7faff;
-  --surface: #ffffff;
+  --bg: #eef2f5;
+  --surface: #f5f7f9;
   --ink: #192e4d;
-  --muted: #5b6e87;
-  --subtle: #edf4ff;
-  --line: #d8e4f2;
+  --muted: #566980;
+  --subtle: #e7edf3;
+  --line: #d2dce6;
   --accent: #2864c7;
-  --accent-soft: #e6f0ff;
+  --accent-soft: #e1eaf5;
   --on-accent: #ffffff;
   --accent-deep: #204fa3;
   --accent-bright: #3978ce;
   --hover-line: #a2c2ec;
-  --hero-glow: #dceaff85;
-  --map-bg: radial-gradient(ellipse at 90% 0, #dceaff 0, transparent 65%), linear-gradient(145deg, #ffffff, #ecf4ff);
+  --hero-glow: #dbe5ef66;
+  --map-bg: radial-gradient(ellipse at 90% 0, #dde7f1 0, transparent 65%), linear-gradient(145deg, #f4f7fa, #e7eef5);
   --shadow: 0 14px 36px #244f8810;
   --hover-shadow: 0 20px 44px #244f8817, 0 3px 8px #244f8807;
   --ease-out: cubic-bezier(.22, 1, .36, 1);
