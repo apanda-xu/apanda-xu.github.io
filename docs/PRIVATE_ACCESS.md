@@ -108,7 +108,7 @@ npm run test:browser
 
 `test:browser` 使用独立无头 Chrome、合成私有文章与模拟认证接口，无需真实凭据。通过 `CHROME_PATH` 指定非默认浏览器路径；证据默认写到忽略的 `test-results/owner/`。该入口会临时构建测试配置，并在结束后恢复正常构建，不修改 `.env.local`。
 
-`test:worker` 在真实本地 workerd/SQLite 上验证登录状态与拒绝逻辑，不访问外部账号。单元和浏览器模拟测试不能代替上一节的真实账号验收。
+`test:worker` 在真实本地 workerd/SQLite 上执行请求、令牌交换、档案读取、退出和重定向拒绝；外部目的地由本地合成服务替代，不访问真实账号。它同时检查 Cloudflare 请求选项的实际兼容性。单元和浏览器模拟测试不能代替上一节的真实账号验收。
 
 日常修改网站仅构建 Pages。修改 `auth/` 后单独执行测试和 Worker 部署；Pages 工作流不会自动部署 Worker。部署前核对两端使用的同一 `SITE_ORIGIN`、Worker origin、GitHub App callback URL。回滚网站时保留公开页面可用；停用私人功能可移除 `PUBLIC_AUTH_ORIGIN` 后重新构建，彻底撤销读取可在 GitHub 卸载 App。
 

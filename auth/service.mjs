@@ -51,8 +51,13 @@ export function createHandler(env, store, { fetch: fetcher = globalThis.fetch, n
     } catch { fail(400, 'invalid_request'); }
   };
   async function remote(url, options) {
-    try { return await fetcher(url, { ...options, redirect: 'error', signal: AbortSignal.timeout(15000) }); }
+    let response;
+    try { response = await fetcher(url, { ...options, redirect: 'manual', signal: AbortSignal.timeout(15000) }); }
     catch { fail(502, 'github_unavailable'); }
+    // workerd supports manual redirects without additional compatibility flags.
+    // Reject them explicitly so credentials never follow a changed destination.
+    if (response.status >= 300 && response.status < 400) fail(502, 'github_unavailable');
+    return response;
   }
   async function github(path, access, accept = 'application/vnd.github+json') {
     const response = await remote(API + path, { headers: {

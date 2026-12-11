@@ -11,6 +11,8 @@ const messages: Record<string, string> = {
   archive_unavailable: '无法读取私人档案，请检查 GitHub App 是否已获得档案仓库的读取权限。',
   archive_identity_changed: '档案仓库的身份或可见性发生变化，已停止读取。',
   github_limit_or_permission: 'GitHub 暂时限制了读取，或仓库授权不可用，请稍后重试。',
+  github_unavailable: '认证服务暂时无法连接 GitHub，请稍后重试。',
+  service_error: '登录服务暂时不可用，请稍后重试。',
   service_not_configured: '私人档案服务尚未启用。',
   cancelled: '已取消 GitHub 登录。',
   session_expired: '登录已失效，请重新使用 GitHub 登录。',

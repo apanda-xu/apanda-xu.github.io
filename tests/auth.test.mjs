@@ -25,7 +25,7 @@ function fixture() {
     const url = new URL(input); calls.push({ url: url.href, options });
     if (knobs.fail) return new Response('Do not expose this upstream message or test-server-secret', { status: 500 });
     if (url.hostname === 'github.com') {
-      assert.equal(options.redirect, 'error');
+      assert.equal(options.redirect, 'manual');
       const body = new URLSearchParams(options.body);
       assert.equal(body.get('client_secret'), env.GITHUB_CLIENT_SECRET);
       if (body.get('grant_type') === 'refresh_token') {
