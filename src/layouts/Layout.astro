@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import '../styles/motion.css';
 import themeSource from '../lib/theme.mjs?raw';
 interface Props { title?: string; description?: string; noindex?: boolean; }
 const { title, description = 'apanda-xu 的个人主页。记录计算机视觉、机器学习与工程实践中的项目、方法和经验。', noindex = false } = Astro.props;
@@ -49,6 +50,8 @@ const themeBootstrap = `(()=>{${themeSource.replace(/^export /gm, '')}\nlet mode
     </footer>
     <script>
       import { resolveTheme, readMode, THEME_KEY } from '../lib/theme.mjs';
+      import { setupMotion } from '../lib/motion';
+      setupMotion();
       const select = document.querySelector<HTMLSelectElement>('#theme-mode');
       let mode = document.documentElement.dataset.themeMode || 'auto';
       const apply = () => {
