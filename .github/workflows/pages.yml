@@ -1,0 +1,70 @@
+name: 检查并发布个人主页
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    # 北京时间每日 06:37；定时检查可能被 GitHub 延迟，并非实时权限服务。
+    - cron: '37 22 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || 'pages' }}
+  cancel-in-progress: false
+
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: 只读检查文章对应的源码版本
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/check-updates.mjs --report "$RUNNER_TEMP/project-updates.md"
+          cat "$RUNNER_TEMP/project-updates.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: 从临时构建目录排除不可公开读取的项目
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/prepare-public.mjs --filter-build
+      - run: npm run build
+      - run: npm run audit:site
+      - uses: actions/upload-pages-artifact@v4
+        if: github.event_name != 'pull_request'
+        with:
+          path: dist
+          retention-days: 1
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 发布静态站点
+        id: deployment
+        uses: actions/deploy-pages@v4
+

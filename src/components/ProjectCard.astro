@@ -1,0 +1,14 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props { project: CollectionEntry<'projects'>; index?: number; }
+const { project, index = 0 } = Astro.props;
+const { data } = project;
+---
+<article class="project-card" data-project data-category={data.category} data-search={`${data.title} ${data.repo} ${data.summary} ${data.tags.join(' ')} ${data.category} ${data.kind}`.toLocaleLowerCase()}>
+  <div class="card-top"><span class="card-number">{String(index + 1).padStart(2, '0')}</span><span class="category-label">{data.category}</span><span class="card-arrow" aria-hidden="true">↗</span></div>
+  <h3><a href={`/projects/${project.id}/`}>{data.title}</a></h3>
+  <span class="repo-name">{data.repo.split('/')[1]}</span>
+  <p>{data.summary}</p>
+  <div class="card-bottom"><span class="kind-label">{data.kind}</span><span>{data.sourceDate.slice(0, 4)}</span></div>
+</article>
+

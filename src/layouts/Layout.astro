@@ -1,0 +1,79 @@
+---
+import '../styles/global.css';
+import themeSource from '../lib/theme.mjs?raw';
+interface Props { title?: string; description?: string; noindex?: boolean; }
+const { title, description = 'apanda-xu 的个人主页。记录计算机视觉、机器学习与工程实践中的项目、方法和经验。', noindex = false } = Astro.props;
+const pageTitle = title ? `${title} · apanda-xu` : 'apanda-xu · 机器学习与工程实践';
+const canonical = new URL(noindex ? '/404.html' : Astro.url.pathname, Astro.site);
+const active = Astro.url.pathname;
+// Run the same tested resolver before the first paint; no network or hydration needed.
+const themeBootstrap = `(()=>{${themeSource.replace(/^export /gm, '')}\nlet mode='auto';try{mode=readMode(localStorage)}catch{}document.documentElement.dataset.theme=resolveTheme(mode);document.documentElement.dataset.themeMode=mode;})();`;
+---
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content={description} />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="zh_CN" />
+    <title>{pageTitle}</title>
+    <script is:inline set:html={themeBootstrap} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳转到正文</a>
+    <header class="site-header container">
+      <a class="brand" href="/" aria-label="apanda-xu 首页"><span class="brand-mark" aria-hidden="true">a.</span><span>apanda-xu<span class="brand-note">工作与思考</span></span></a>
+      <nav aria-label="主导航">
+        <a href="/" aria-current={active === '/' ? 'page' : undefined}>首页</a>
+        <a href="/projects/" aria-current={active.startsWith('/projects/') ? 'page' : undefined}>项目</a>
+        <a href="/about/" aria-current={active === '/about/' ? 'page' : undefined}>关于</a>
+      </nav>
+      <div class="header-tools">
+        <a class="github-link" href="https://github.com/apanda-xu" target="_blank" rel="noopener noreferrer" aria-label="GitHub 个人资料（新窗口）"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.64-1.25-1.64-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.71 2.62 1.22 3.26.93.1-.72.39-1.22.71-1.5-2.5-.29-5.12-1.25-5.12-5.54 0-1.22.44-2.22 1.15-3-.12-.29-.5-1.43.11-2.97 0 0 .94-.3 3.08 1.15A10.7 10.7 0 0 1 12 6.18c.95 0 1.9.13 2.8.38 2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.72.79 1.15 1.79 1.15 3.01 0 4.3-2.63 5.25-5.13 5.53.4.35.76 1.03.76 2.08v3.1c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg></a>
+        <label class="theme-control"><span class="sr-only">页面主题</span><span class="theme-icon" aria-hidden="true">◐</span><select id="theme-mode" aria-label="页面主题"><option value="auto">自动</option><option value="light">日间</option><option value="dark">夜间</option></select></label>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site-footer container">
+      <div><a class="footer-name" href="/">apanda-xu</a><p>记录方法，积累实践。</p></div>
+      <div class="footer-right"><a href="https://github.com/apanda-xu" target="_blank" rel="noopener noreferrer">GitHub ↗</a><span id="theme-caption">主题自动跟随北京时间</span><span>© {new Date().getFullYear()} apanda-xu</span></div>
+    </footer>
+    <script>
+      import { resolveTheme, readMode, THEME_KEY } from '../lib/theme.mjs';
+      const select = document.querySelector<HTMLSelectElement>('#theme-mode');
+      let mode = document.documentElement.dataset.themeMode || 'auto';
+      const apply = () => {
+        document.documentElement.dataset.theme = resolveTheme(mode);
+        document.documentElement.dataset.themeMode = mode;
+        if (select) select.value = mode;
+        const caption = document.querySelector('#theme-caption');
+        if (caption) caption.textContent = mode === 'auto' ? '北京时间 · 07:00–19:00 日间' : `已选择${mode === 'light' ? '日间' : '夜间'}主题`;
+      };
+      apply();
+      select?.addEventListener('change', () => {
+        mode = select.value;
+        try { localStorage.setItem(THEME_KEY, mode); } catch {}
+        apply();
+      });
+      window.addEventListener('storage', (event) => {
+        if (event.key === THEME_KEY || event.key === null) {
+          try { mode = readMode(localStorage); } catch { mode = 'auto'; }
+          apply();
+        }
+      });
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) apply(); });
+      window.addEventListener('focus', apply);
+      setInterval(apply, 30000);
+    </script>
+  </body>
+</html>
+
